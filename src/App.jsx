@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./components/layout/Sidebar";
+import Footer from "./components/layout/Footer";
 import Dashboard from "./pages/Dashboard";
 import CategoryPage from "./pages/CategoryPage";
 import Settings from "./pages/Settings";
@@ -221,6 +222,8 @@ function App() {
             onDelete={handleDeleteItem}
           />
         )}
+
+        <Footer onNavigate={setActiveCategory} />
       </main>
 
       {modalOpen && (
