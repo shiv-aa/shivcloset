@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./components/layout/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import CategoryPage from "./pages/CategoryPage";
+import Settings from "./pages/Settings";
 import Modal from "./components/common/Modal";
 import ItemForm from "./components/wardrobe/ItemForm";
 import useWardrobe from "./hooks/useWardrobe";
@@ -25,15 +26,26 @@ function App() {
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState("");
-  const [categoryRequest, setCategoryRequest] = useState(0);
   const [itemsLoading, setItemsLoading] = useState(true);
   const [itemsError, setItemsError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
 
-  const loadCategories = useCallback(() => {
+  const loadCategories = useCallback(async () => {
     setCategoriesLoading(true);
     setCategoriesError("");
-    setCategoryRequest((request) => request + 1);
+
+    try {
+      setCategories(await getCategories());
+      return true;
+    } catch (error) {
+      console.error("Unable to load categories:", error);
+      setCategoriesError(
+        error instanceof Error ? error.message : "Unable to load categories."
+      );
+      return false;
+    } finally {
+      setCategoriesLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -57,7 +69,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [categoryRequest]);
+  }, []);
 
   const refreshItems = useCallback(async () => {
     setItemsLoading(true);
@@ -95,6 +107,14 @@ function App() {
       cancelled = true;
     };
   }, [setItems]);
+
+  const refreshAllData = useCallback(async () => {
+    const [categoriesRefreshed, itemsRefreshed] = await Promise.all([
+      loadCategories(),
+      refreshItems(),
+    ]);
+    return categoriesRefreshed && itemsRefreshed;
+  }, [loadCategories, refreshItems]);
 
   async function saveItem(data, photos, onProgress) {
     setSaveMessage("");
@@ -159,7 +179,15 @@ function App() {
       />
 
       <main className="main-content">
-        {activeCategory === "overview" ? (
+        {activeCategory === "settings" ? (
+          <Settings
+            categories={categories}
+            categoriesLoading={categoriesLoading}
+            categoriesError={categoriesError}
+            onRetry={loadCategories}
+            onRefresh={refreshAllData}
+          />
+        ) : activeCategory === "overview" ? (
           <Dashboard
             onAddItem={openAddItem}
             categories={categories}

@@ -57,7 +57,10 @@ function Sidebar({
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="nav-item">
+        <button
+          className={`nav-item ${activeCategory === "settings" ? "active" : ""}`}
+          onClick={() => onCategoryChange("settings")}
+        >
           <Settings size={18} />
           <span>Settings</span>
         </button>
